@@ -1059,7 +1059,7 @@ async function fetchAllImages() {
     progress();
   }));
   if (serverDown) {
-    setStatus('parse-status', 'Could not reach the server. It may be waking up (that can take up to a minute after a quiet spell). Please try again shortly.', 'error');
+    setStatus('parse-status', 'Could not reach the server. Please try again in a moment.', 'error');
   }
 
   btn.disabled = false;

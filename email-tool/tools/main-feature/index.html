@@ -432,7 +432,7 @@ async function loadLinks() {
     generateHTML();
     setStatus('✓ Loaded. Replace the headline with a tagline and trim the blurb if needed.', 'success');
   } catch (e) {
-    setStatus(e instanceof TypeError ? 'Could not reach the server. It may be waking up (that can take up to a minute after a quiet spell). Please try again shortly.' : e.message, 'error');
+    setStatus(e instanceof TypeError ? 'Could not reach the server. Please try again in a moment.' : e.message, 'error');
   }
   btn.disabled = false;
 }

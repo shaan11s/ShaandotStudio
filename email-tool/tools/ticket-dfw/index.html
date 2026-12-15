@@ -478,7 +478,7 @@ async function loadLinks() {
   if (!failed.length) {
     setStatus('✓ Loaded. Check the venue and trim the descriptions if needed.' + (skipped ? ` Skipped ${skipped} link${skipped === 1 ? '' : 's'} already loaded.` : ''), 'success');
   } else if (failed.every(f => f.err instanceof TypeError)) {
-    setStatus('Could not reach the server. It may be waking up (that can take up to a minute after a quiet spell). Please try again shortly.', 'error');
+    setStatus('Could not reach the server. Please try again in a moment.', 'error');
   } else {
     setStatus(`${failed.length} link${failed.length === 1 ? '' : 's'} failed and ${failed.length === 1 ? 'was' : 'were'} left in the box: ${failed[0].err.message}`, 'error');
   }
