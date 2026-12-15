@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect fill='%23fafafa' width='32' height='32'/><text x='16' y='23' font-family='Arial Black, sans-serif' font-size='14' font-weight='bold' text-anchor='middle' fill='%231a1a1a'>S.S</text></svg>">
+    <title>Email Tool - Shaan.Studio</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="project-detail.css">
+    <style>
+        .shot { margin: 24px 0 8px; }
+        .shot img { width: 100%; height: auto; display: block; border: 1px solid #e5e5e5; }
+        .shot figcaption { font-size: 13px; color: #666; margin-top: 8px; }
+        .note { font-size: 13px; color: #666; margin-top: 18px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand"><a href="index.html">Shaan.Studio</a></div>
+        <button class="nav-toggle" aria-label="Toggle navigation">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="nav-links">
+            <a href="logos.html">Logos</a>
+            <a href="websites.html">Websites</a>
+            <a href="games.html">Games</a>
+            <a href="code.html">Code</a>
+            <a href="email-tool.html" class="active">Email Tool</a>
+            <a href="contact.html">Contact</a>
+        </div>
+    </nav>
+
+    <main class="project-detail">
+        <header class="project-header">
+            <h1>Email Tool</h1>
+            <p class="subtitle">Paste event links, get email-ready HTML</p>
+            <div class="project-links">
+                <a href="email-tool/index.html" class="btn-primary">Open the Tool</a>
+                <a href="https://github.com/shaan11s" target="_blank" class="btn-secondary">GitHub</a>
+            </div>
+            <p class="note">The first link you load may take up to a minute while the server wakes up.</p>
+        </header>
+
+        <section>
+            <h2>Overview</h2>
+            <p>A set of tools I built for a performing arts center's email team. You paste in links to event pages, and each tool pulls the show's title, dates, venue and photo and turns them into finished email HTML, ready to drop into the email platform.</p>
+            <p>Each tool builds one kind of block: a big featured show, two features side by side, wide show listings, a grid of shows, or a full recurring email like the weekly culture calendar. An Email Builder then puts the pieces together into one email.</p>
+            <div class="tech-stack">
+                <div class="tech-item">
+                    <strong>Tech Stack:</strong> HTML, CSS, JavaScript, Node.js, Express
+                </div>
+                <div class="tech-item">
+                    <strong>Works in:</strong> Gmail, Outlook and Apple Mail, on desktop and phone
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>Why I Built It</h2>
+            <p>Anyone who has worked on an email team knows the proofing crunch. The build runs long, the send time doesn't move, and the people checking the email end up with whatever time is left. That's usually when a wrong date or a broken link slips through.</p>
+            <p>Building one of our larger emails by hand could take most of a day. Now the build takes minutes, so proofreaders can actually read the copy, click every link and check it on their phone before it goes out. It started as a way to save myself time, but the people who benefit most are the ones proofing.</p>
+        </section>
+
+        <section>
+            <h2>What It Does</h2>
+            <ul class="key-points">
+                <li><strong>Reads event pages for you</strong>: show details and photos come straight from each link, including pages that only load with JavaScript</li>
+                <li><strong>Mobile-friendly layouts</strong>: blocks sit side by side on desktop and stack on phones, even in Gmail, which ignores most email styling</li>
+                <li><strong>Lighter emails</strong>: photos are resized and compressed so emails load fast and stay under Gmail's clipping limit</li>
+                <li><strong>Email Builder</strong>: collect pieces from every tool, reorder them, add spacing and preview the whole email on desktop and phone</li>
+                <li><strong>Send planner demo</strong>: a points-based formula for deciding when a send day is full</li>
+            </ul>
+
+            <figure class="shot">
+                <img src="imgs/email-tool-grid.jpg" alt="The Standard Grid tool showing four shows in a two-column email preview" loading="lazy">
+                <figcaption>Standard Grid: four event links become a two-column grid with matching block heights.</figcaption>
+            </figure>
+            <figure class="shot">
+                <img src="imgs/email-tool-builder.jpg" alt="The Email Builder previewing the email at phone width" loading="lazy">
+                <figcaption>Email Builder: the same blocks, previewed at phone width, where they stack one per line.</figcaption>
+            </figure>
+            <figure class="shot">
+                <img src="imgs/email-tool-home.jpg" alt="The Email Tools home page listing each tool" loading="lazy">
+                <figcaption>The home page, with each tool grouped by what it builds.</figcaption>
+            </figure>
+        </section>
+
+        <section>
+            <h2>How It Works</h2>
+            <p>The tools are plain HTML and JavaScript pages. A small Node.js server does the part a browser can't: it visits the event pages, reads their structured data, and falls back to a headless browser for pages that build themselves with JavaScript. It also spaces out requests so it never overloads a site.</p>
+            <p>The email HTML itself uses old-school table layouts with a few modern tricks, so a block that sits side by side on a laptop stacks cleanly on a phone, across mail apps that each support a different slice of CSS.</p>
+        </section>
+
+        <div class="project-footer">
+            <p>Built by Shaan Sekhon</p>
+            <a href="email-tool/index.html" class="btn-primary">Open the Tool</a>
+        </div>
+    </main>
+
+    <script>
+        const navToggle = document.querySelector('.nav-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        if (navToggle) {
+            navToggle.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+            });
+        }
+    </script>
+</body>
+</html>
