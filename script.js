@@ -6,8 +6,8 @@ let img = new Image();
 let pixelSize = 8;
 let mouse = { x: null, y: null, radius: 100 };
 
-// Array of images to choose from randomly
-const images = ['imgs/city_r.jpeg', 'imgs/fence_r.jpeg'];
+// Pixel-art portraits from the resume (all 2:3); one is picked at random on each visit
+const images = ['imgs/pixel-winspear.png', 'imgs/pixel-dancer.png', 'imgs/pixel-nurse.png', 'imgs/pixel-student.png'];
 
 // Pick a random image on page load
 const randomIndex = Math.floor(Math.random() * images.length);
@@ -47,11 +47,13 @@ function isPartOfLogo(x, y, canvasWidth, canvasHeight) {
     const relY = y - centerY;
 
     // Scale logo to fit canvas - more readable dimensions
-    const letterWidth = 100;
-    const letterHeight = 150;
-    const dotSize = 25;
-    const spacing = 50;
-    const stroke = 25; // Thicker strokes for better readability
+    // (shrinks on narrow canvases, like the portrait images on a phone)
+    const scale = Math.min(1, canvasWidth / 520);
+    const letterWidth = 100 * scale;
+    const letterHeight = 150 * scale;
+    const dotSize = 25 * scale;
+    const spacing = 50 * scale;
+    const stroke = 25 * scale; // Thicker strokes for better readability
 
     // First S position (left)
     const s1X = -letterWidth - spacing;
@@ -222,6 +224,7 @@ class Particle {
 }
 
 function createPixelGrid() {
+    if (!canvas.width || !canvas.height) return; // page not laid out yet
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
 
@@ -237,8 +240,11 @@ function createPixelGrid() {
             const b = imageData.data[index + 2];
 
             // Always create particles (images should be fully opaque)
-            const color = `rgb(${r},${g},${b})`;
             const isLogo = isPartOfLogo(x, y, canvas.width, canvas.height);
+            // Near-white pixels would vanish against the page, leaving gaps in
+            // the S.S, so darken those a little when they're part of the logo.
+            const k = isLogo && (r + g + b) / 3 > 215 ? 0.72 : 1;
+            const color = `rgb(${Math.round(r * k)},${Math.round(g * k)},${Math.round(b * k)})`;
             particles.push(new Particle(x, y, color, isLogo));
         }
     }
