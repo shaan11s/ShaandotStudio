@@ -267,6 +267,10 @@
     user-select: none;
   }
   .tab.active { color: var(--red); border-bottom-color: var(--red); }
+  .view-toggle { margin-left: auto; margin-bottom: 6px; display: flex; border: 1px solid var(--gray-200); border-radius: var(--radius); overflow: hidden; visibility: hidden; }
+  .view-toggle button { font: 600 12px var(--font); padding: 5px 12px; border: none; background: #fff; color: var(--gray-600); cursor: pointer; }
+  .view-toggle button.active { background: var(--gray-800); color: #fff; }
+  #phone-note { display: none; }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
 
@@ -361,6 +365,10 @@ https://attpac.org/event/dallas-theater-center-reykjavik86"></textarea>
       <div class="tab-bar">
         <div class="tab active" onclick="switchTab('code', this)">HTML Code</div>
         <div class="tab" onclick="switchTab('preview', this)">Preview</div>
+        <div class="view-toggle" id="view-toggle">
+          <button class="active" data-view="desktop" onclick="setView('desktop')">Desktop</button>
+          <button data-view="phone" onclick="setView('phone')">Phone</button>
+        </div>
       </div>
       <div id="tab-code" class="tab-panel active">
         <textarea id="html-output" class="mono" readonly placeholder="HTML will appear here after loading shows..."></textarea>
@@ -368,6 +376,7 @@ https://attpac.org/event/dallas-theater-center-reykjavik86"></textarea>
       </div>
       <div id="tab-preview" class="tab-panel">
         <div id="preview-wrap"><iframe id="preview-frame" title="Email preview"></iframe></div>
+        <p class="section-hint" id="phone-note">Phone width (390px). Square Blocks keeps three squares per row, so phones shrink the rows to fit the screen, like you see here.</p>
       </div>
     </div>
   </div>
@@ -611,9 +620,26 @@ function textBlock(show) {
     show.extra && { text: show.extra, bold: false },
     show.venue && { text: show.venue, bold: false },
   ].filter(Boolean);
-  const spans = lines.map((l, i) =>
-    `<span style="${l.bold ? SPAN_BOLD : SPAN_NORMAL}" class="">${escHtml(l.text)}${i === lines.length - 1 ? '<br>' : ''}</span>`);
-  return spans.join('\n<br style="" class="">') + '\n<br>';
+  const spans = lines.map(l =>
+    `<span style="${l.bold ? SPAN_BOLD : SPAN_NORMAL}" class="">${escHtml(l.text)}</span>`);
+  // No line break after the last line: it would leave empty space at the
+  // bottom of the grey box.
+  return spans.join('\n<br style="" class="">');
+}
+
+// Every square in a row gets the same text-box height (the tallest one's), so
+// the grey boxes end together and the buttons line up. Heights are measured
+// in the browser at the email's text width and font.
+const TEXT_WIDTH = 184; // the text cell is 185px; measured a hair narrower to be safe
+let measureBox = null;
+function textHeight(show) {
+  if (!measureBox) {
+    measureBox = document.createElement('div');
+    measureBox.style.cssText = `position: absolute; left: -9999px; top: 0; width: ${TEXT_WIDTH}px; font-family: arial; font-size: 12px; line-height: 1.4; visibility: hidden;`;
+    document.body.appendChild(measureBox);
+  }
+  measureBox.innerHTML = textBlock(show);
+  return Math.ceil(measureBox.offsetHeight);
 }
 
 // A show with no image gets a numbered placeholder, so you can Ctrl+F
@@ -622,7 +648,7 @@ function imagePlaceholder(show) {
   return `show image ${shows.indexOf(show) + 1}`;
 }
 
-function square(show, id) {
+function square(show, id, textH) {
   const url = escAttr(show.url || '#');
   const cta = show.cta || DEFAULT_CTA;
   return `<table cellpadding="0" cellspacing="0" border="0" class="layout layout-table " width="225" style="${TABLE_STYLE}">
@@ -646,7 +672,7 @@ function square(show, id) {
 <td id="layout-row-padding${id + 2}" valign="top" style="mso-line-height-rule: exactly; background-color: #bfc4c6; padding: 10px;">
 <table width="100%" border="0" cellpadding="0" cellspacing="0" style="${TABLE_STYLE}">
 <tr style="mso-line-height-rule: exactly;">
-<td id="text_div${id + 4}" class="td_text td_block" valign="top" align="left" width="185" style="line-height: 140%; mso-line-height-rule: exactly; margin: 0; outline: none; padding: 0; color: inherit; font-size: 12px; font-weight: inherit; line-height: 1.4; text-decoration: inherit; font-family: arial;">
+<td id="text_div${id + 4}" class="td_text td_block" valign="top" align="left" width="185" height="${textH}" style="height: ${textH}px; line-height: 140%; mso-line-height-rule: exactly; margin: 0; outline: none; padding: 0; color: inherit; font-size: 12px; font-weight: inherit; line-height: 1.4; text-decoration: inherit; font-family: arial;">
 <div style="line-height: 140%; margin: 0; outline: none; padding: 0; color: inherit; font-size: 12px; font-weight: inherit; line-height: 1.4; text-decoration: inherit; mso-line-height-rule: exactly;" class="" data-line-height="1.4">
 <div style="margin: 0; outline: none; padding: 0; color: inherit; font-size: inherit; font-weight: inherit; line-height: inherit; text-decoration: inherit; text-align: left;" class=""></div>${textBlock(show)}
 </div><!--[if (gte mso 12)&(lte mso 15) ]>
@@ -679,10 +705,10 @@ function square(show, id) {
 }
 
 // One 225px column: a square, or an empty table if there's no show for it.
-function column(show, rId, k) {
+function column(show, rId, k, textH) {
   const id = rId + (k + 1) * 10;
   const inner = show
-    ? square(show, id)
+    ? square(show, id, textH)
     : `<table cellpadding="0" cellspacing="0" border="0" class="layout layout-table " width="225" style="${TABLE_STYLE}"></table>`;
   return `<td id="layout_table_sb${rId}_c${k}" valign="top" width="225" style="mso-line-height-rule: exactly;">
 ${inner}</td>`;
@@ -691,20 +717,21 @@ ${inner}</td>`;
 function squareRow(rowShows, r) {
   const id = rowId(r);
   const names = rowShows.map(s => escComment(s.title || s.presenter || 'Untitled')).join(' | ');
+  const textH = Math.max(...rowShows.map(textHeight)) + 2;
   return `<!-- Row ${r + 1}: ${names} -->
 <tr id="layout-row${id}" class="layout layout-row clear-this " style="mso-line-height-rule: exactly;">
 <td id="layout-row-padding${id}" valign="top" style="mso-line-height-rule: exactly;">
 <table width="100%" border="0" cellpadding="0" cellspacing="0" style="${TABLE_STYLE}">
 <tr style="mso-line-height-rule: exactly;">
-${column(rowShows[0], id, 0)}
+${column(rowShows[0], id, 0, textH)}
 <td id="layout_table_sb${id}_pair" valign="top" width="450" style="mso-line-height-rule: exactly;">
 <table cellpadding="0" cellspacing="0" border="0" class="layout layout-table " width="450" style="${TABLE_STYLE}">
 <tr id="layout-row${id + 1}" class="layout layout-row clear-this " style="mso-line-height-rule: exactly;">
 <td id="layout-row-padding${id + 1}" valign="top" style="mso-line-height-rule: exactly;">
 <table width="100%" border="0" cellpadding="0" cellspacing="0" style="${TABLE_STYLE}">
 <tr style="mso-line-height-rule: exactly;">
-${column(rowShows[1], id, 1)}
-${column(rowShows[2], id, 2)}
+${column(rowShows[1], id, 1, textH)}
+${column(rowShows[2], id, 2, textH)}
 </tr>
 </table></td>
 </tr>
@@ -770,13 +797,40 @@ function generateHTML() {
 const PREVIEW_WIDTH = 700; // a little wider than the 675px email
 const placeholderImg = n => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="185" height="185"><rect width="185" height="185" fill="#e4e6e7"/><text x="92.5" y="97" font-family="Arial" font-size="13" fill="#8a8f92" text-anchor="middle">show image ${n}</text></svg>`);
 
+// Desktop renders at 700px and is scaled down to fit the panel; Phone renders
+// at a real phone width (390px), centered.
+const PHONE_WIDTH = 390;
+let previewView = 'desktop';
+
 function fitPreview() {
   const wrap = document.getElementById('preview-wrap');
   const frame = document.getElementById('preview-frame');
-  const scale = Math.min(1, wrap.clientWidth / PREVIEW_WIDTH) || 1;
-  frame.style.width = PREVIEW_WIDTH + 'px';
+  const width = previewView === 'phone' ? PHONE_WIDTH : PREVIEW_WIDTH;
+  const scale = Math.min(1, wrap.clientWidth / width) || 1;
+  frame.style.width = width + 'px';
   frame.style.height = (wrap.clientHeight / scale) + 'px';
+  frame.style.left = Math.max(0, (wrap.clientWidth - width * scale) / 2) + 'px';
   frame.style.transform = `scale(${scale})`;
+  frame.style.borderLeft = frame.style.borderRight = previewView === 'phone' ? '1px solid #e5e7eb' : 'none';
+}
+
+function setView(v) {
+  previewView = v;
+  document.querySelectorAll('#view-toggle button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  document.getElementById('phone-note').style.display = v === 'phone' ? 'block' : 'none';
+  refreshPreview();
+}
+
+// Phone mail apps (iPhone Mail, Gmail) shrink an email that's wider than the
+// screen so it fits; do the same so the phone preview shows what people see.
+function fitToPhone() {
+  const frame = document.getElementById('preview-frame');
+  if (previewView !== 'phone') return;
+  const doc = frame.contentDocument;
+  if (!doc || !doc.body) return;
+  doc.body.style.zoom = '';
+  const w = doc.documentElement.scrollWidth;
+  if (w > PHONE_WIDTH) doc.body.style.zoom = PHONE_WIDTH / w;
 }
 window.addEventListener('resize', fitPreview);
 
@@ -790,6 +844,7 @@ function refreshPreview() {
   }
   // Preview only: show a grey numbered square instead of a broken image.
   const blocks = buildBlocks().replace(/src="show image (\d+)"/g, (m, n) => `src="${placeholderImg(n)}"`);
+  frame.onload = fitToPhone;
   frame.srcdoc = `<body style="margin:0;font-family:arial;"><table width="675" cellpadding="0" cellspacing="0" border="0" align="center" style="border-collapse:collapse;max-width:675px;">${blocks}</table><\/body>`; // "<\/" so Live Server doesn't inject its reload script here
 }
 
@@ -800,6 +855,8 @@ function switchTab(tab, el) {
   document.querySelectorAll('#tab-code, #tab-preview').forEach(p => p.classList.remove('active'));
   document.getElementById('tab-' + tab).classList.add('active');
   el.classList.add('active');
+  document.getElementById('view-toggle').style.visibility = tab === 'preview' ? 'visible' : 'hidden';
+  document.getElementById('phone-note').style.display = tab === 'preview' && previewView === 'phone' ? 'block' : 'none';
   refreshPreview();
 }
 
