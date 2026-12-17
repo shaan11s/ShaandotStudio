@@ -7,7 +7,7 @@ let pixelSize = 8;
 let mouse = { x: null, y: null, radius: 100 };
 
 // Pixel-art portraits from the resume (all 2:3); one is picked at random on each visit
-const images = ['imgs/pixel-winspear.png', 'imgs/pixel-dancer.png', 'imgs/pixel-student.png'];
+const images = ['imgs/pixel-winspear.png', 'imgs/pixel-dancer.png', 'imgs/pixel-student.png', 'imgs/pixel-neymar.png'];
 
 // First visit shows the Folklorico dancer; after that (refreshes, return
 // visits) it's random, never the same image twice in a row.

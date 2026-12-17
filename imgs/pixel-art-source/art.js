@@ -171,6 +171,63 @@ const scenes = {
     E(18, 88, 3, 2.4, '#b98257'); E(46, 88, 3, 2.4, '#b98257');
     return c;
   },
+  // Neymar from behind, celebrating a goal in an all-white Santos kit, under the floodlights.
+  neymar() {
+    const { c, P, R, E, grad, poly, line, dith } = makeCtx();
+    grad(0, 30, ['#070b1c', '#0d1430', '#18234a', '#243263']);
+    // Floodlights + glow
+    [[6, 6], [50, 6]].forEach(([fx, fy]) => {
+      E(fx + 4, fy + 2, 8, 6, (xx, y) => dith(xx, y, .22) ? '#34426e' : '#1c2850');
+      R(fx, fy, 9, 4, '#fffbe6'); for (let i = 0; i < 9; i += 2) P(fx + i, fy + 1, '#ffe9a8');
+      R(fx + 4, fy + 4, 1, 22, '#4a5068');
+    });
+    // Crowd in the stands: mostly white and black, with flashes of camera lights
+    for (let y = 28; y < 58; y++) for (let xx = 0; xx < 64; xx++) {
+      const r = Math.abs(Math.sin(xx * 12.9898 + y * 78.233) * 43758.5453) % 1;
+      let col = y % 3 === 0 ? '#14151f' : r < 0.32 ? '#e9e9ee' : r < 0.6 ? '#1b1b22' : r < 0.7 ? '#9a9aa6' : r < 0.74 ? '#ffffff' : r < 0.77 ? '#ffd23f' : '#2a2b38';
+      P(xx, y, col);
+    }
+    // Ad boards (generic)
+    R(0, 58, 64, 3, '#0d1b2a'); for (let xx = 0; xx < 64; xx++) if (xx % 16 < 10) P(xx, 59, xx % 32 < 16 ? '#2ec4b6' : '#f4a261');
+    // Pitch
+    for (let y = 61; y < 96; y++) for (let xx = 0; xx < 64; xx++) P(xx, y, Math.floor((y - 61) / 5) % 2 ? '#2f8f3e' : '#3aa44c');
+    R(0, 70, 64, 1, '#e8f3e8');
+
+    const skin = '#b07a4f', skinD = '#8e5e3b', white = '#f6f6f8', shade = '#cdd2db', black = '#16161a';
+    // Arms raised wide (behind the body)
+    line(20, 34, 9, 20, white, 4); line(9, 20, 4, 9, skin, 3); line(9, 20, 4, 9, skin, 2);
+    line(44, 34, 55, 20, white, 4); line(55, 20, 60, 9, skin, 3);
+    R(7, 19, 4, 2, black); R(53, 19, 4, 2, black); // sleeve cuffs
+    E(4, 7.5, 2, 2.2, skin); E(60, 7.5, 2, 2.2, skin);
+    P(3, 4, skin); P(3, 5, skin); P(61, 4, skin); P(61, 5, skin); // fingers
+    // Head from behind: dark hair, faded sides
+    R(30, 27, 4, 4, skinD);
+    E(32, 21, 5.2, 6, '#1c140f');
+    R(27, 22, 2, 4, '#3a2a20'); R(35, 22, 2, 4, '#3a2a20');
+    P(26, 22, skin); P(26, 23, skin); P(37, 22, skin); P(37, 23, skin); // ears
+    // Torso: white shirt, black collar and side stripes
+    poly([[16, 31], [48, 31], [47, 62], [17, 62]], (xx, y) => xx < 21 ? shade : white);
+    R(28, 30, 8, 2, black); R(16, 33, 1, 29, black); R(47, 33, 1, 29, black);
+    for (let y = 36; y < 61; y += 7) R(20, y, 1, 3, shade);
+    // NEYMAR across the shoulders, big 10 below
+    const G = {
+      N: ['1001','1101','1011','1001','1001'], E: ['111','100','110','100','111'], Y: ['101','101','010','010','010'],
+      M: ['10001','11011','10101','10001','10001'], A: ['010','101','111','101','101'], R: ['110','101','110','101','101'],
+      1: ['011','111','011','011','011','011','011','011','111'],
+      0: ['01110','11011','11011','11011','11011','11011','11011','11011','01110'],
+    };
+    const word = (txt, x0, y0, col) => { let xx = x0; for (const ch of txt) { G[ch].forEach((row, j) => [...row].forEach((b, i) => { if (b === '1') P(xx + i, y0 + j, col); })); xx += G[ch][0].length + 1; } return xx; };
+    word('NEYMAR', 19, 35, black);
+    word('10', 26, 43, black);
+    // Shorts, legs, socks, boots
+    R(19, 62, 26, 9, white); R(19, 62, 26, 1, black); R(31, 66, 2, 5, shade); R(19, 70, 12, 1, shade); R(33, 70, 12, 1, shade);
+    R(22, 71, 7, 10, skin); R(35, 71, 7, 10, skin); R(22, 71, 2, 10, skinD); R(35, 71, 2, 10, skinD);
+    R(21, 80, 9, 11, white); R(34, 80, 9, 11, white); R(21, 80, 9, 1, black); R(34, 80, 9, 1, black);
+    R(20, 91, 11, 3, '#ffd23f'); R(33, 91, 11, 3, '#ffd23f'); R(20, 93, 11, 1, black); R(33, 93, 11, 1, black);
+    // Shadow on the grass
+    E(32, 95, 16, 1.6, '#25702f');
+    return c;
+  },
 };
 
 window.render = (name, scale) => {
