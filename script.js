@@ -9,9 +9,20 @@ let mouse = { x: null, y: null, radius: 100 };
 // Pixel-art portraits from the resume (all 2:3); one is picked at random on each visit
 const images = ['imgs/pixel-winspear.png', 'imgs/pixel-dancer.png', 'imgs/pixel-student.png'];
 
-// Pick a random image on page load
-const randomIndex = Math.floor(Math.random() * images.length);
-img.src = images[randomIndex];
+// First visit shows the Folklorico dancer; after that (refreshes, return
+// visits) it's random, never the same image twice in a row.
+function pickImage() {
+    let last = null;
+    try { last = localStorage.getItem('ss-hero-last'); } catch (e) {}
+    let choice = 'imgs/pixel-dancer.png';
+    if (last) {
+        const others = images.filter(src => src !== last);
+        choice = others[Math.floor(Math.random() * others.length)];
+    }
+    try { localStorage.setItem('ss-hero-last', choice); } catch (e) {}
+    return choice;
+}
+img.src = pickImage();
 
 img.onload = function() {
     initCanvas();
