@@ -7,6 +7,11 @@
     <title>Games - Shaan.Studio</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="portfolio.css">
+    <style>
+        .game-thumb { display: block; cursor: pointer; }
+        .game-thumb img { transition: opacity 0.2s; }
+        .game-thumb:hover img { opacity: 0.85; }
+    </style>
 </head>
 <body>
     <nav class="navbar">
@@ -30,13 +35,13 @@
         <h1>Games</h1>
         <div class="gallery">
             <div class="gallery-item">
-                <img src="game assets/Game2-ss.jpg" alt="Resume Game 2.0: a first-person view of a town drawn in text characters">
+                <a href="resume-game-2.html" class="game-thumb"><img src="game assets/Game2-ss.jpg" alt="Resume Game 2.0: a first-person view of a town drawn in text characters"></a>
                 <h3 class="project-title">Resume Game 2.0</h3>
                 <a href="resume-game-2.html" class="project-url">Play Game</a>
                 <p class="project-description">A first-person remake drawn entirely in text characters. Walk around a small town and meet the people who know my resume. Built from scratch with a JavaScript raycaster, no game engine.</p>
             </div>
             <div class="gallery-item">
-                <img src="game assets/Game-ss.png" alt="Resume Game Screenshot">
+                <a href="resume-game.html" class="game-thumb"><img src="game assets/Game-ss.png" alt="Resume Game Screenshot"></a>
                 <h3 class="project-title">Resume Game</h3>
                 <a href="resume-game.html" class="project-url">Play Game</a>
                 <p class="project-description">Interactive browser-based game built with creative mechanics and engaging gameplay.</p>
