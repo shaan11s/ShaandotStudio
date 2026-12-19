@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="robots" content="noindex">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect fill='%23fafafa' width='32' height='32'/><text x='16' y='23' font-family='Arial Black, sans-serif' font-size='14' font-weight='bold' text-anchor='middle' fill='%231a1a1a'>S.S</text></svg>">
+    <title>Christmas - Shaan.Studio</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="portfolio.css">
+    <style>
+        .game-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .game-frame {
+            border: 1px solid #e5e5e5;
+            background: #0c0e13;
+            width: 100%;
+            max-width: 960px;
+            aspect-ratio: 16 / 9;
+        }
+        /* Phones get a taller frame to fit the on-screen controls */
+        @media (pointer: coarse) and (max-width: 640px) {
+            .game-frame { aspect-ratio: 3 / 4; }
+        }
+        .game-links {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        .game-links a {
+            color: #666;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+        .game-links a:hover {
+            color: #1a1a1a;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .back-link:hover {
+            color: #1a1a1a;
+        }
+        .game-instructions {
+            color: #666;
+            font-size: 14px;
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand"><a href="index.html">Shaan.Studio</a></div>
+        <button class="nav-toggle" aria-label="Toggle navigation">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="nav-links">
+            <a href="logos.html">Logos</a>
+            <a href="websites.html">Websites</a>
+            <a href="games.html" class="active">Games</a>
+            <a href="code.html">Code</a>
+            <a href="email-tool.html">Email Tool</a>
+            <a href="contact.html">Contact</a>
+        </div>
+    </nav>
+
+    <main class="portfolio-content">
+        <a href="games.html" class="back-link">← Back to Games</a>
+        <h1>Christmas</h1>
+        <div class="game-container">
+            <iframe src="christmas/index.html" class="game-frame" frameborder="0" title="Christmas"></iframe>
+        </div>
+        <p class="game-instructions">Password protected.</p>
+        <p class="game-links">
+            <a href="christmas/index.html" target="_blank">Play full screen ↗</a>
+        </p>
+    </main>
+    <script>
+        // Focus the game so the keyboard works right away
+        const frame = document.querySelector('.game-frame');
+        frame.addEventListener('load', () => { try { frame.contentWindow.focus(); } catch (e) {} });
+        const navToggle = document.querySelector('.nav-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        if (navToggle) {
+            navToggle.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+            });
+        }
+    </script>
+</body>
+</html>

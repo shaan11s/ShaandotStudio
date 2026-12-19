@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Christmas</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#0b0d14;color:#f4efe6;font-family:'VT323',ui-monospace,monospace;overflow:hidden}
+  #snow{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
+  #lock{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:0 16px}
+  h1{font-weight:normal;font-size:56px;margin:0;line-height:1;text-shadow:0 3px 0 #000}
+  p{margin:0;font-size:22px;color:#aab3c8}
+  form{display:flex;gap:8px;margin-top:14px}
+  input,button{font-family:inherit;font-size:24px;border:2px solid #f4efe6;background:#141826;color:#f4efe6;padding:6px 12px;border-radius:0}
+  input{width:190px;outline:none}
+  input:focus{border-color:#f6c66b}
+  button{cursor:pointer;background:#f4efe6;color:#0b0d14}
+  #msg{min-height:26px;color:#f6c66b}
+  .shake{animation:shake .35s}
+  @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<canvas id="snow" width="320" height="180"></canvas>
+<div id="lock">
+  <h1>Christmas</h1>
+  <p>This one's locked.</p>
+  <form id="f" autocomplete="off">
+    <input id="pw" type="password" placeholder="Password" aria-label="Password" autofocus>
+    <button>Open</button>
+  </form>
+  <div id="msg"></div>
+</div>
+<script src="payload.js"></script>
+<script>
+(() => {
+  const cv = document.getElementById('snow'), g = cv.getContext('2d');
+  const flakes = [...Array(70)].map(() => ({ x: Math.random() * 320, y: Math.random() * 180, s: .4 + Math.random() * .8 }));
+  let running = true, t = 0;
+  (function loop() {
+    if (!running) return;
+    t += 1 / 60; g.fillStyle = '#0b0d14'; g.fillRect(0, 0, 320, 180); g.fillStyle = 'rgba(255,255,255,.8)';
+    for (const f of flakes) { f.y += f.s * .25; f.x += Math.sin(t + f.s * 9) * .08; if (f.y > 180) { f.y = -2; f.x = Math.random() * 320; } g.fillRect(f.x | 0, f.y | 0, f.s > .9 ? 2 : 1, f.s > .9 ? 2 : 1); }
+    requestAnimationFrame(loop);
+  })();
+
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  async function open(pw) {
+    const L = window.LOCKED;
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.trim().toLowerCase()), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(L.s), iterations: L.n, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(L.i) }, key, b64(L.d)));
+  }
+  function run(code, pw) {
+    try { sessionStorage.setItem('xmas', pw); } catch (e) {}
+    running = false;
+    const s = document.createElement('script'); s.textContent = code; document.body.appendChild(s);
+  }
+  const f = document.getElementById('f'), pw = document.getElementById('pw'), msg = document.getElementById('msg');
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    msg.textContent = '…';
+    try { run(await open(pw.value), pw.value); }
+    catch (err) { msg.textContent = 'Not quite. Try again.'; pw.value = ''; f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); pw.focus(); }
+  });
+  let saved = null; try { saved = sessionStorage.getItem('xmas'); } catch (e) {}
+  if (saved) open(saved).then(code => run(code, saved)).catch(() => {});
+})();
+</script>
+</body>
+</html>
